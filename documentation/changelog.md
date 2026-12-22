@@ -1,5 +1,7 @@
 ### master
 
+### [6.1.6](../../../compare/6.1.5...6.1.6)
+
 - Fix `Steevanb.Php.DisallowSelf`: allow `self::` in constant expressions (attributes, constants, enum cases, default values of properties and of closure parameters), where PHP forbids `static::`.
 - Fix `Steevanb.Php.DisallowSelf`: disallow `self::` in the hooks of a promoted property, where `static::` is valid.
 

@@ -1,6 +1,6 @@
-[![version](https://img.shields.io/badge/version-6.1.5-green.svg)](https://github.com/steevanb/php-code-sniffs/tree/6.1.5)
+[![version](https://img.shields.io/badge/version-6.1.6-green.svg)](https://github.com/steevanb/php-code-sniffs/tree/6.1.6)
 [![php](https://img.shields.io/badge/php-^8.4-blue.svg)](https://php.net)
-![Lines](https://img.shields.io/badge/code%20lines-13,457-green.svg)
+![Lines](https://img.shields.io/badge/code%20lines-14,488-green.svg)
 ![Total Downloads](https://poser.pugx.org/steevanb/php-code-sniffs/downloads)
 
 # php-code-sniffs
