@@ -1,5 +1,8 @@
 ### master
 
+- Fix `Steevanb.Php.DisallowSelf`: allow `self::` in constant expressions (attributes, constants, enum cases, default values of properties and of closure parameters), where PHP forbids `static::`.
+- Fix `Steevanb.Php.DisallowSelf`: disallow `self::` in the hooks of a promoted property, where `static::` is valid.
+
 ### [6.1.4](../../../compare/6.1.3...6.1.4)
 
 - Add `extend="true"` to `groupPrefixes` in `rulesets/symfony.xml` and `rulesets/doctrine.xml`: prefixes are now merged instead of overwritten when multiple rulesets are included.
