@@ -1,7 +1,9 @@
 <?php
 /**
  * Disallow self:: for public/protected method calls and constant access. Use static:: instead.
- * self:: is allowed for private methods, private constants, and in function parameter type hints.
+ * self:: is allowed for private methods, private constants, in function parameters,
+ * and in constant expressions (attributes, constants, enum cases and property default values),
+ * where PHP forbids static::.
  *
  * @see https://www.php.net/manual/en/language.oop5.late-static-bindings.php
  */
@@ -26,8 +28,13 @@ class DisallowSelfSniff implements Sniff
     {
         $tokens = $phpcsFile->getTokens();
 
-        // self in function parameter type hint: allowed.
+        // self in the type or in the default value of a function parameter: allowed.
         if ($this->isInFunctionParameters($phpcsFile, $stackPtr)) {
+            return;
+        }
+
+        // PHP forbids static:: in constant expressions: self:: is the only valid syntax.
+        if ($this->isInConstantExpression($phpcsFile, $stackPtr)) {
             return;
         }
 
@@ -87,18 +94,62 @@ class DisallowSelfSniff implements Sniff
             return false;
         }
 
-        foreach ($tokens[$stackPtr]['nested_parenthesis'] as $openParen => $closeParen) {
-            $previousPtr = $phpcsFile->findPrevious(T_WHITESPACE, $openParen - 1, null, true);
-            if ($previousPtr !== false && $tokens[$previousPtr]['code'] === T_STRING) {
-                $beforeName = $phpcsFile->findPrevious(T_WHITESPACE, $previousPtr - 1, null, true);
-                if ($beforeName !== false && $tokens[$beforeName]['code'] === T_FUNCTION) {
-                    return true;
-                }
-            }
-
-            if ($previousPtr !== false && $tokens[$previousPtr]['code'] === T_FUNCTION) {
+        foreach (array_keys($tokens[$stackPtr]['nested_parenthesis']) as $openParen) {
+            $ownerPtr = $tokens[$openParen]['parenthesis_owner'] ?? null;
+            if (
+                $ownerPtr !== null
+                && in_array($tokens[$ownerPtr]['code'], [T_FUNCTION, T_CLOSURE, T_FN], true)
+                && $this->isInNestedCurlyBrackets($phpcsFile, $openParen, $stackPtr) === false
+            ) {
                 return true;
             }
+        }
+
+        return false;
+    }
+
+    private function isInConstantExpression(File $phpcsFile, int $stackPtr): bool
+    {
+        if ($this->isInAttribute($phpcsFile, $stackPtr)) {
+            return true;
+        }
+
+        return $this->isDirectlyInClassBody($phpcsFile, $stackPtr);
+    }
+
+    private function isInAttribute(File $phpcsFile, int $stackPtr): bool
+    {
+        $attributePtr = $phpcsFile->findPrevious([T_ATTRIBUTE, T_ATTRIBUTE_END], $stackPtr - 1);
+
+        return $attributePtr !== false && $phpcsFile->getTokens()[$attributePtr]['code'] === T_ATTRIBUTE;
+    }
+
+    private function isDirectlyInClassBody(File $phpcsFile, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+        $conditions = $tokens[$stackPtr]['conditions'] ?? [];
+
+        if (in_array(end($conditions), [T_CLASS, T_ANON_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) === false) {
+            return false;
+        }
+
+        $classOpen = $tokens[(int) array_key_last($conditions)]['scope_opener'] ?? null;
+
+        return $classOpen !== null && $this->isInNestedCurlyBrackets($phpcsFile, $classOpen, $stackPtr) === false;
+    }
+
+    /** The body of a method, of a closure or of a property hook has its own curly brackets. */
+    private function isInNestedCurlyBrackets(File $phpcsFile, int $startPtr, int $stackPtr): bool
+    {
+        $tokens = $phpcsFile->getTokens();
+
+        $openPtr = $phpcsFile->findNext(T_OPEN_CURLY_BRACKET, $startPtr + 1, $stackPtr);
+        while ($openPtr !== false) {
+            if (($tokens[$openPtr]['bracket_closer'] ?? $stackPtr) >= $stackPtr) {
+                return true;
+            }
+
+            $openPtr = $phpcsFile->findNext(T_OPEN_CURLY_BRACKET, $openPtr + 1, $stackPtr);
         }
 
         return false;

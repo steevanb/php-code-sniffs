@@ -13,6 +13,7 @@
         "PHP_CodeSniffer\\Util\\Common",
         "PHP_CodeSniffer\\Util\\Timing",
         "PHP_CodeSniffer\\Util\\Tokens",
+        "T_ATTRIBUTE_END",
         "T_ANON_CLASS", "T_BOOLEAN_NOT",
         "T_CLOSE_CURLY_BRACKET", "T_CLOSE_PARENTHESIS", "T_CLOSE_SHORT_ARRAY",
         "T_CLOSE_SQUARE_BRACKET", "T_CLOSE_USE_GROUP", "T_CLOSURE", "T_COMMA",
