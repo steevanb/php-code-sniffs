@@ -3,6 +3,13 @@
 - Fix `Steevanb.Php.DisallowSelf`: allow `self::` in constant expressions (attributes, constants, enum cases, default values of properties and of closure parameters), where PHP forbids `static::`.
 - Fix `Steevanb.Php.DisallowSelf`: disallow `self::` in the hooks of a promoted property, where `static::` is valid.
 
+### [6.1.5](../../../compare/6.1.4...6.1.5)
+
+- `Steevanb.Uses.GroupUses` now verifies already existing groups:
+  - Add error `WrongGroupPrefix`: a group must use the most specific configured prefix matching its uses.
+  - Add error `DuplicateGroup`: only one group per configured prefix is allowed.
+  - `MustGroup` is now also reported when a use is not grouped while a group already exists for its prefix.
+
 ### [6.1.4](../../../compare/6.1.3...6.1.4)
 
 - Add `extend="true"` to `groupPrefixes` in `rulesets/symfony.xml` and `rulesets/doctrine.xml`: prefixes are now merged instead of overwritten when multiple rulesets are included.
